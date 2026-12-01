@@ -782,6 +782,11 @@
         if (!AudioCtx) return;
         try {
           state.audioCtx = new AudioCtx();
+          // 部分浏览器（如 iOS Safari）即使创建于用户手势中也会是 suspended，
+          // 立即 resume 以确保稍后自动切换时段时的提示音能正常播放。
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(function () {});
+          }
         } catch (error) {
           state.audioCtx = null;
         }
